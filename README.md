@@ -57,25 +57,15 @@ You can also verify whether your CDC connecter has been registered successfully 
 ## In conclusion
 Luồng hoạt động cụ thể
 
-┌──────────────────┐
-│ PostgreSQL DB │
-│ (có WAL log) │
-└──────┬───────────┘
-│ (1) Ghi log khi dữ liệu thay đổi
-▼
-┌──────────────────┐
-│ Debezium │
-│ (đọc WAL log) │
-└──────┬───────────┘
-│ (2) Convert thành event JSON
-▼
-┌──────────────────┐
-│ Kafka Connect │
-│ (chạy connector) │
-└──────┬───────────┘
-│ (3) Gửi event
-▼
-┌──────────────────┐
-│ Kafka Broker │
-│ (topic: postgres.public.devices) │
-└──────────────────┘
+1. **PostgreSQL DB** (bật `wal_level=logical`)  
+   → (1) Ghi mọi thay đổi (INSERT/UPDATE/DELETE) vào **WAL**.
+
+2. **Debezium**  
+   → Đọc WAL log theo replication slot, phát hiện thay đổi.
+
+3. Debezium **convert** mỗi thay đổi thành **event JSON** (có trường `op`, `before`, `after`, `source`, `ts_ms`).
+
+4. **Kafka Connect** (chạy Debezium connector)  
+   → (3) Đẩy event JSON lên **Kafka topic** (ví dụ `postgres.public.devices`).
+
+5. **Kafka Broker** lưu message vào topic — các consumer có thể subscribe để xử lý real-time.
