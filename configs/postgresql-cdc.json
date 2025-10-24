@@ -1,0 +1,15 @@
+{
+    "name": "devices-cdc",  
+    "config": {
+      "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+      "database.hostname": "postgresql",
+      "database.port": "5432",
+      "database.user": "k6",
+      "database.password": "k6",
+      "database.dbname" : "k6",
+      "plugin.name": "pgoutput",
+      "topic.prefix": "postgres",  
+      "database.server.name": "test",
+      "table.include.list": "public.devices"
+    }
+}
